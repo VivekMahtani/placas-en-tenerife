@@ -1,0 +1,29 @@
+# Placas en Tenerife
+
+Web que estima, hora a hora, cuánta energía darán tus placas solares hoy y mañana en los 31 municipios de Tenerife.
+
+## Cómo calcula
+
+1. `aemet.py` descarga la predicción por horas de cada municipio: cielo, temperatura y viento. No hace falta token. AEMET permite reutilizarla si se la cita (https://www.aemet.es/es/nota_legal).
+2. `solar.py` estima la radiación con [pvlib](https://pvlib-python.readthedocs.io/) y calcula los vatios de continua por kWp para cada inclinación y orientación.
+3. `estatico/fotovoltaica.js` los multiplica por la potencia del usuario y aplica el inversor según el ratio DC/AC, con el mismo modelo que `pvlib.inverter.pvwatts`.
+
+## Usarla en tu ordenador
+
+    pip install -r requirements.txt
+    python generar.py
+    python -m http.server -d sitio
+
+Después abre http://localhost:8000. `python generar.py --guardados` usa la predicción guardada en `datos/`, sin internet.
+
+## Publicación
+
+`.github/workflows/publicar.yml` actualiza la web cada hora con GitHub Pages. Una vez al día guarda en `archivo/` la predicción del día siguiente, para compararla con producción real.
+
+## Límites
+
+- AEMET no da la radiación por municipio. La reducción por nubes es una estimación, en `NUBES` y `ESPECIALES` de `solar.py`, sin ajustar todavía con producción real.
+- No cuenta sombras ni montañas.
+- No subas a este repositorio datos de producción de particulares: es público.
+
+Las letras Figtree tienen licencia SIL OFL.
