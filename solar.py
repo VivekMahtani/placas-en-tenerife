@@ -33,6 +33,21 @@ def transmision(codigo):
     return k * {1: 1, 5: .7, 6: .7}.get(decena, .85)  # con lluvia, nieve o tormenta las nubes son más densas
 
 
+def vatios(ghi, dni, dhi, sol, aire, viento, montajes):
+    """Vatios de continua por kWp en cada instante. Devuelve una matriz [montaje, instante]."""
+    cenit, acimut = sol["apparent_zenith"].to_numpy(), sol["azimuth"].to_numpy()
+    extra = pvlib.irradiance.get_extra_radiation(sol.index).to_numpy()
+    filas = []
+    for inclinacion, orientacion in montajes:
+        plano = pvlib.irradiance.get_total_irradiance(inclinacion, orientacion, cenit, acimut, dni, ghi, dhi, dni_extra=extra, model="haydavies")
+        aoi = pvlib.irradiance.aoi(inclinacion, orientacion, cenit, acimut)
+        directa, difusa = np.nan_to_num(plano["poa_direct"]), np.nan_to_num(plano["poa_diffuse"])
+        celula = pvlib.temperature.faiman(directa + difusa, aire, viento)
+        w = pvlib.pvsystem.pvwatts_dc(directa * pvlib.iam.physical(aoi) + difusa, celula, 1000, GAMMA) * (1 - PERDIDAS)
+        filas.append(np.clip(w, 0, None))
+    return np.array(filas)
+
+
 def continua(lat, lon, horas):
     """Vatios de continua por kWp de cada hora y montaje, con el cielo previsto y con cielo despejado.
 
@@ -43,24 +58,13 @@ def continua(lat, lon, horas):
     lugar = pvlib.location.Location(lat, lon, altitude=pvlib.location.lookup_altitude(lat, lon))
     sol = lugar.get_solarposition(t)
     ghi0 = lugar.get_clearsky(t, solar_position=sol)["ghi"].to_numpy()
-    cenit, acimut = sol["apparent_zenith"].to_numpy(), sol["azimuth"].to_numpy()
     k = np.repeat([transmision(h[1]) for h in horas], n)
     aire, viento = np.repeat([h[2] for h in horas], n), np.repeat([h[3] / 3.6 for h in horas], n)
-    extra = pvlib.irradiance.get_extra_radiation(t).to_numpy()
 
     def potencia(ghi):
         partes = pvlib.irradiance.erbs(ghi, sol["zenith"].to_numpy(), t)
-        dni, dhi = np.nan_to_num(partes["dni"]), np.nan_to_num(partes["dhi"])
-        filas = []
-        for inclinacion, orientacion in MONTAJES:
-            plano = pvlib.irradiance.get_total_irradiance(inclinacion, orientacion, cenit, acimut, dni, ghi, dhi, dni_extra=extra, model="haydavies")
-            aoi = pvlib.irradiance.aoi(inclinacion, orientacion, cenit, acimut)
-            directa = np.nan_to_num(plano["poa_direct"])
-            util = directa * pvlib.iam.physical(aoi) + np.nan_to_num(plano["poa_diffuse"])
-            celula = pvlib.temperature.faiman(directa + np.nan_to_num(plano["poa_diffuse"]), aire, viento)
-            w = pvlib.pvsystem.pvwatts_dc(util, celula, 1000, GAMMA) * (1 - PERDIDAS)
-            filas.append(np.clip(w, 0, None).reshape(-1, n).mean(axis=1))
-        return np.array(filas)
+        w = vatios(ghi, np.nan_to_num(partes["dni"]), np.nan_to_num(partes["dhi"]), sol, aire, viento, MONTAJES)
+        return w.reshape(len(MONTAJES), -1, n).mean(axis=2)
 
     return potencia(ghi0 * k), potencia(ghi0)
 

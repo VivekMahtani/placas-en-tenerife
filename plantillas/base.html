@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block titulo %}{% endblock %}</title>
+<meta name="description" content="{% block desc %}{% endblock %}">
+{% if en_google %}
+<link rel="canonical" href="{{ url }}/{{ ruta }}">
+{% else %}
+<meta name="robots" content="noindex">
+{% endif %}
+<meta property="og:title" content="{{ self.titulo() }}">
+<meta property="og:description" content="{{ self.desc() }}">
+<meta property="og:url" content="{{ url }}/{{ ruta }}">
+<meta property="og:site_name" content="{{ web }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231559a6'/%3E%3Cpath d='M8 9h16l3 14H5z' fill='%23ffd23f'/%3E%3Cpath d='M16 9v14M6.500 16h19' stroke='%231559a6' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ raiz }}estatico/estilo.css">
+</head>
+<body class="f-sol">
+<header><nav class="barra">
+ <a class="marca" href="{{ raiz }}">{{ web }}</a>
+ <span class="menu"><a href="{{ raiz }}">Hoy y mañana</a><a href="{{ raiz }}me-compensa/">¿Me compensa?</a></span>
+</nav></header>
+<main>
+{% block cuerpo %}{% endblock %}
+</main>
+<footer>
+{% if not ruta %}
+ <p id="act" data-iso="{{ iso }}">Predicción de AEMET elaborada el {{ elaborado.strftime('%d/%m/%Y') }} a las {{ elaborado.strftime('%H:%M') }}.</p>
+ <p>Fuente del cielo, la temperatura y el viento: <a href="https://www.aemet.es/">AEMET</a>, que no participa en esta web ni la avala. Radiación y producción: cálculos propios.</p>
+{% endif %}
+ <p>¿Buscas dónde hace sol? <a href="https://vivekmahtani.github.io/sol-en-tenerife/">Sol en Tenerife</a></p>
+</footer>
+{% if not ruta %}<script>{const a=document.getElementById('act');if(Date.now()-new Date(a.dataset.iso)>216e5){const p=document.createElement('p');p.className='vieja';p.textContent='Esta predicción tiene más de 6 horas. Puede haber cambiado.';document.querySelector('main').prepend(p)}}</script>{% endif %}
+<script src="{{ raiz }}estatico/inversor.js"></script>
+{% block guion %}{% endblock %}
+</body>
+</html>

@@ -1,28 +1,7 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Producción fotovoltaica por horas en Tenerife, hoy y mañana</title>
-<meta name="description" content="Calcula cuántos kWh darán tus placas solares hoy y mañana, hora a hora, en los 31 municipios de Tenerife. Con tu potencia y tu ratio DC/AC.">
-{% if en_google %}
-<link rel="canonical" href="{{ url }}/">
-{% else %}
-<meta name="robots" content="noindex">
-{% endif %}
-<meta property="og:title" content="¿Cuánto darán mis placas hoy y mañana?">
-<meta property="og:description" content="Producción fotovoltaica por horas en los 31 municipios de Tenerife.">
-<meta property="og:url" content="{{ url }}/">
-<meta property="og:site_name" content="{{ web }}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231559a6'/%3E%3Cpath d='M8 9h16l3 14H5z' fill='%23ffd23f'/%3E%3Cpath d='M16 9v14M6.500 16h19' stroke='%231559a6' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="estatico/estilo.css">
-</head>
-<body class="f-sol">
-<header><nav class="barra">
- <a class="marca" href="./">{{ web }}</a>
- <span class="menu"><a href="#calculo">Cómo se calcula</a></span>
-</nav></header>
-<main>
+{% extends "base.html" %}
+{% block titulo %}Producción fotovoltaica por horas en Tenerife, hoy y mañana{% endblock %}
+{% block desc %}Calcula cuántos kWh darán tus placas solares hoy y mañana, hora a hora, en los 31 municipios de Tenerife. Con tu potencia y tu ratio DC/AC.{% endblock %}
+{% block cuerpo %}
 <section class="cabeza fv">
  <h1>¿Cuánto darán mis placas?</h1>
  <p class="grados" id="total">–</p>
@@ -51,6 +30,7 @@
 <section class="carta mod"><h2>Con cielo despejado</h2><p class="cifra" id="despejado">–</p><p class="nota">Lo que darían en las mismas horas sin nubes</p></section>
 <section class="carta mod"><h2>Recorte del inversor</h2><p class="cifra" id="recorte">–</p><p class="nota">Energía que se pierde porque las placas superan al inversor</p></section>
 </div>
+<section class="carta"><p>¿Aún no tienes placas? <a href="me-compensa/">Calcula si te compensa ponerlas</a></p></section>
 <section class="carta texto" id="calculo">
  <h2>Cómo lo calculamos</h2>
  <p>AEMET prevé el cielo, la temperatura y el viento de cada hora, pero no la radiación. La estimamos con la librería <a href="https://pvlib-python.readthedocs.io/">pvlib</a>: parte de la radiación con cielo despejado y la reduce según las nubes previstas. Después calcula lo que llega a tus placas y el calor que alcanzan.</p>
@@ -60,14 +40,6 @@
  <p>Esta web no usa cookies, no tiene anuncios y no recoge datos personales. Tu configuración se guarda solo en este dispositivo.</p>
 </section>
 <noscript><p class="vieja">Esta calculadora necesita JavaScript.</p></noscript>
-</main>
-<footer>
- <p id="act" data-iso="{{ iso }}">Predicción de AEMET elaborada el {{ elaborado.strftime('%d/%m/%Y') }} a las {{ elaborado.strftime('%H:%M') }}.</p>
- <p>Fuente del cielo, la temperatura y el viento: <a href="https://www.aemet.es/">AEMET</a>, que no participa en esta web ni la avala. Radiación y producción: cálculos propios.</p>
- <p>¿Buscas dónde hace sol? <a href="https://vivekmahtani.github.io/sol-en-tenerife/">Sol en Tenerife</a></p>
-</footer>
-<script>{const a=document.getElementById('act');if(Date.now()-new Date(a.dataset.iso)>216e5){const p=document.createElement('p');p.className='vieja';p.textContent='Esta predicción tiene más de 6 horas. Puede haber cambiado.';document.querySelector('main').prepend(p)}}</script>
-<script>const INICIAL={{ inicial_datos|tojson }},ID_INICIAL={{ inicial|tojson }};</script>
-<script src="estatico/fotovoltaica.js"></script>
-</body>
-</html>
+{% endblock %}
+{% block guion %}<script>const INICIAL={{ inicial_datos|tojson }},ID_INICIAL={{ inicial|tojson }};</script>
+<script src="{{ raiz }}estatico/fotovoltaica.js"></script>{% endblock %}

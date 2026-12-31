@@ -57,16 +57,26 @@ def main():
         (SITIO / "datos" / f"{id}.json").write_text(json.dumps(dias, separators=(",", ":")), encoding="utf-8")
 
     env = Environment(loader=FileSystemLoader(RAIZ / "plantillas"), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
-    (SITIO / "index.html").write_text(env.get_template("pagina.html").render(
-        web=CONFIG["nombre"], url=URL, en_google=CONFIG["en_google"], municipios=sorted(MUNICIPIOS, key=lambda m: m["nombre"]),
+    shutil.copytree(RAIZ / "datos" / "anual", SITIO / "datos" / "anual")
+    comunes = dict(
+        web=CONFIG["nombre"], url=URL, municipios=sorted(MUNICIPIOS, key=lambda m: m["nombre"]),
         inicial=INICIAL, inicial_datos=produccion[INICIAL], inclinaciones=solar.INCLINACIONES, perdidas=round(solar.PERDIDAS * 100),
-        elaborado=datetime.fromisoformat(datos["elaborado"]), iso=datos["generado"]), encoding="utf-8")
+        elaborado=datetime.fromisoformat(datos["elaborado"]), iso=datos["generado"])
+    anuales = {f.stem for f in (RAIZ / "datos" / "anual").glob("*.json")}
+    provisional = len(anuales) < len(MUNICIPIOS)
+    paginas = {"": "horas.html", "me-compensa/": "compensa.html"}
+    # Con datos provisionales, «¿Me compensa?» se puede visitar, pero no se muestra a Google.
+    en_google = {"": CONFIG["en_google"], "me-compensa/": CONFIG["en_google"] and not provisional}
+    for ruta, plantilla in paginas.items():
+        (SITIO / ruta).mkdir(exist_ok=True)
+        (SITIO / ruta / "index.html").write_text(env.get_template(plantilla).render(**comunes, anuales=anuales, provisional=provisional, en_google=en_google[ruta], ruta=ruta, raiz="../" if ruta else "./"), encoding="utf-8")
     # Archivo con el que Search Console comprueba que la web es nuestra. No hay que quitarlo.
     verificacion = CONFIG["verificacion_google"]
     (SITIO / verificacion).write_text(f"google-site-verification: {verificacion}", encoding="utf-8")
     if CONFIG["en_google"]:
+        urls = "".join(f"<url><loc>{URL}/{ruta}</loc></url>" for ruta in paginas if en_google[ruta])
         (SITIO / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                                           f"<url><loc>{URL}/</loc></url></urlset>\n", encoding="utf-8")
+                                           f"{urls}</urlset>\n", encoding="utf-8")
     print(f"Web generada. Predicción de AEMET del {datetime.fromisoformat(datos['elaborado']):%d/%m/%Y %H:%M}, {sum(map(bool, produccion.values()))} municipios.")
 
 

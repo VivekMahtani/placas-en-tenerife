@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}¿Me compensa poner placas solares en Tenerife? Calculadora{% endblock %}
+{% block desc %}Calcula cuánto ahorrarías con placas solares en tu municipio de Tenerife y en cuántos años recuperarías el dinero, según tu consumo y tu tejado.{% endblock %}
+{% block cuerpo %}
+<section class="cabeza fv">
+ <h1>¿Me compensa poner placas?</h1>
+ <p class="grados" id="anos">–</p>
+ <p class="estado" id="veredicto">&nbsp;</p>
+ <p class="peq" id="resumen" aria-live="polite">&nbsp;</p>
+</section>
+<form class="carta campos" id="campos">
+ <h2>Tu casa</h2>
+ <label>Municipio<select name="m">{% for x in municipios if x.id in anuales %}<option value="{{ x.id }}"{% if x.id == inicial %} selected{% endif %}>{{ x.nombre }}</option>{% endfor %}</select>
+ </label>
+ <label>Consumo (kWh al mes)<input name="consumo" type="number" inputmode="decimal" min="20" max="20000" step="any" value="300" required></label>
+ <label>Cuándo gastas más<select name="perfil"><option value="fuera">Mañana y noche</option><option value="normal" selected>Repartido</option><option value="casa">Durante el día</option></select></label>
+ <label>Potencia placas (kWp)<input name="kwp" type="number" inputmode="decimal" min="0.5" max="100" step="any" value="3" required></label>
+ <label>Inclinación<select name="i">{% for x in (0, 10, 20, 30, 45) %}<option value="{{ x }}"{% if x == 20 %} selected{% endif %}>{{ "Plana (0°)" if x == 0 else x ~ "°" }}</option>{% endfor %}</select></label>
+ <label>Orientación<select name="o">{% for x, n in ((180, "Sur"), (135, "Sureste"), (225, "Suroeste"), (90, "Este"), (270, "Oeste"), (45, "Noreste"), (315, "Noroeste"), (0, "Norte")) %}<option value="{{ x }}">{{ n }}</option>{% endfor %}</select></label>
+{% if provisional %} <p class="nota">De momento hay {{ anuales|length }} municipios. Elige el más parecido al tuyo; pronto estarán los 31.</p>
+{% endif %}
+ <p class="nota">Tu consumo aparece en la factura de la luz. Suma los 12 meses y divide entre 12.</p>
+ <p class="nota" id="sugerencia"></p>
+ <details><summary>Cambiar precios y ayudas</summary><div class="campos">
+ <label>Coste de la instalación (€)<input name="coste" type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="Estimado"></label>
+ <label>Ayudas y deducciones (€)<input name="ayudas" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="0" required></label>
+ <label>Precio de la luz (€/kWh)<input name="luz" type="number" inputmode="decimal" min="0.01" max="2" step="any" value="0.17" required></label>
+ <label>Pago por excedentes (€/kWh)<input name="excedente" type="number" inputmode="decimal" min="0" max="2" step="any" value="0.04" required></label>
+ <label>Mantenimiento (€ al año)<input name="mantenimiento" type="number" inputmode="decimal" min="0" max="100000" step="any" value="50" required></label>
+ <label>Ratio DC/AC<input name="ratio" type="number" inputmode="decimal" min="0.5" max="3" step="any" value="1.2" required></label>
+ </div></details>
+</form>
+<div class="rejilla">
+<section class="carta mod"><h2>Ahorro el primer año</h2><p class="cifra" id="ahorro">–</p><p class="nota" id="ahorro-nota"></p></section>
+<section class="carta mod"><h2>Coste estimado</h2><p class="cifra" id="coste">–</p><p class="nota" id="coste-nota"></p></section>
+<section class="carta mod"><h2>Consumo que cubres</h2><p class="cifra" id="cubierto">–</p><p class="nota">El resto lo seguirías comprando a la red</p></section>
+<section class="carta mod"><h2>Balance a 25 años</h2><p class="cifra" id="balance">–</p><p class="nota">Ahorro menos coste, con los precios de hoy</p></section>
+</div>
+<section class="carta">
+ <h2 id="titulo-grafica">Producción de un año típico</h2>
+ <p class="claves"><span><i class="uso"></i>Usas en casa</span><span><i class="red"></i>Viertes a la red</span></p>
+ <div class="barras" id="barras" role="group" aria-labelledby="titulo-grafica"></div>
+ <p class="nota" id="detalle" aria-live="polite"></p>
+ <details><summary>Ver la tabla</summary><table><thead><tr><th scope="col">Mes</th><th scope="col">En casa</th><th scope="col">A la red</th><th scope="col">Compras</th></tr></thead><tbody id="tabla"></tbody></table></details>
+</section>
+<section class="carta texto">
+ <h2>Antes de decidir</h2>
+ <p>Pide al menos tres presupuestos por escrito y compara el precio por kWp. Pregunta si incluyen el IGIC, la legalización y el registro para cobrar los excedentes.</p>
+ <p>Cuanta más energía uses mientras hay sol, antes recuperas el dinero. Ponerte más placas de las que necesitas alarga el plazo, porque lo que viertes se paga mucho menos que lo que compras.</p>
+ <p>Consulta las ayudas vigentes en tu ayuntamiento, en el Gobierno de Canarias y en la Agencia Tributaria. Cambian cada año, por eso aquí empiezan en cero.</p>
+</section>
+<section class="carta texto" id="calculo">
+ <h2>Cómo lo calculamos</h2>
+ {% if provisional %}
+ <p>Datos provisionales: la producción anual sale de resultados de PVGIS, de la Comisión Europea, <a href="https://enaro.es/placas-solares/tenerife">publicados por Enaro</a> para seis lugares de la isla. El reparto por meses es el de Santa Cruz, y el reparto por días y horas lo estimamos con <a href="https://pvlib-python.readthedocs.io/">pvlib</a>. Los cambiaremos por los de cada municipio cuando PVGIS vuelva a funcionar.</p>
+ {% else %}
+ <p>La radiación es la de un año típico según <a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en">PVGIS</a>, de la Comisión Europea, que tiene en cuenta las montañas. La producción se calcula con <a href="https://pvlib-python.readthedocs.io/">pvlib</a>, con un {{ perdidas }}&nbsp;% de pérdidas.</p>
+ {% endif %}
+ <p>Comparamos hora a hora lo que producen las placas con un reparto aproximado de tu consumo. Lo que coincide te ahorra comprar luz. Lo que sobra se descuenta de la factura del mes, sin que la parte de energía baje de cero.</p>
+ <p>El coste es una estimación nuestra a partir de precios publicados en 2026 para España y para Tenerife: 2.000 € fijos más 1.100 € por kWp. Tu presupuesto puede ser muy distinto; escríbelo en «Cambiar precios y ayudas». La luz a 0,17 € por kWh se acerca a la media de la tarifa regulada en 2026 con impuestos.</p>
+ <p>Suponemos que los precios no cambian y que las placas pierden un 0,5&nbsp;% de producción al año. No incluye baterías, sombras de tu tejado ni el cambio del inversor, que suele hacer falta una vez en 25 años.</p>
+ <p>Es una orientación, no un presupuesto ni un consejo financiero.</p>
+</section>
+<noscript><p class="vieja">Esta calculadora necesita JavaScript.</p></noscript>
+{% endblock %}
+{% block guion %}<script src="{{ raiz }}estatico/compensa.js"></script>{% endblock %}

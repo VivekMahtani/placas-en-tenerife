@@ -42,3 +42,7 @@ select option{color:#111;background:#fff}select:disabled{opacity:.55}select:focu
 details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;text-decoration:underline}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 4px;border-top:1px solid #ffffff2e}th:last-child,td:last-child{text-align:right}
 .aviso{display:inline-block;margin-top:12px;padding:5px 14px;border:1px solid #ffffff66;border-radius:99px;font-size:15px}
+.claves{display:flex;gap:18px;font-size:15px;padding-top:8px}.claves span{display:flex;align-items:center;gap:7px}.claves i{width:12px;height:12px;border-radius:3px}
+.uso{background:#ffd23f!important}.red{background:#7fc4ff!important}.barras .red+.uso{border-radius:0;margin-top:2px}.barras .red{min-height:0}
+details .campos{padding-top:6px}.campos details{grid-column:1/-1;margin-top:0}
+.enlace{font:inherit;color:#ffd23f;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;min-height:32px}

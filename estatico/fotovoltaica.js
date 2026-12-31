@@ -1,15 +1,5 @@
-// Convierte los vatios de continua por kWp (calculados con pvlib) en energía de alterna para la instalación del usuario.
-const ETA_NOMINAL = 0.96, ETA_REFERENCIA = 0.9637;
-
-// Mismo modelo que pvlib.inverter.pvwatts. Potencias en kW.
-function alterna(dc, inversor) {
-  if (dc <= 0) return 0;
-  const limite = inversor / ETA_NOMINAL, z = dc / limite;
-  const eta = ETA_NOMINAL / ETA_REFERENCIA * (-0.0162 * z - 0.0059 / z + 0.9858);
-  return Math.max(0, Math.min(eta * dc, inversor));
-}
-
-if (typeof document !== 'undefined') {
+// Producción por horas: adapta los vatios de continua por kWp (calculados con pvlib) a la instalación del usuario.
+{
   const $ = id => document.getElementById(id), form = $('campos'), CLAVE = 'placas';
   const num = (v, d = 1) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
   const kwh = v => num(v, v < 100 ? 1 : 0) + '<small> kWh</small>';
@@ -109,4 +99,3 @@ if (typeof document !== 'undefined') {
   form.addEventListener('submit', e => e.preventDefault());
   actualizar();
 }
-if (typeof module !== 'undefined') module.exports = {alterna};

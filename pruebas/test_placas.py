@@ -39,7 +39,7 @@ class Pruebas(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "hace falta Node")
     def test_inversor_igual_que_pvlib(self):
         casos = [(dc, inv) for inv in (1, 4.2, 10) for dc in (.05, .5, 2, 4.3, 4.5, 9, 12)]
-        js = Path(__file__).parent.parent / "estatico" / "fotovoltaica.js"
+        js = Path(__file__).parent.parent / "estatico" / "inversor.js"
         guion = f"const {{alterna}}=require({json.dumps(str(js))});console.log(JSON.stringify({json.dumps(casos)}.map(c=>alterna(...c))))"
         obtenido = json.loads(subprocess.run(["node", "-e", guion], capture_output=True, text=True, check=True).stdout)
         for (dc, inv), ac in zip(casos, obtenido):
@@ -63,6 +63,24 @@ class Pruebas(unittest.TestCase):
             self.assertEqual(json.loads(guardado.read_text())["municipios"]["adeje"], [{"t": "2026-12-25T12", "cielo": 12}])
             generar.archivar({**datos, "elaborado": "y"}, datetime(2026, 12, 24, 15, tzinfo=aemet.TZ), Path(d))
             self.assertEqual(json.loads(guardado.read_text())["elaborado"], "x")
+
+    @unittest.skipUnless(shutil.which("node"), "hace falta Node")
+    def test_ahorro_y_plazo(self):
+        # Un mes tipo repetido: 1 kWp da 500 W de continua de 10 a 16 h, todos los días.
+        n, dias = 16, [[10, 10, 10]] * 12
+        datos = {"horas": [6, 21], "dias": dias, "w": {"0-180": [500 if 4 <= k < 10 else 0 for k in range(n)] * 36}}
+        js = Path(__file__).parent.parent / "estatico" / "compensa.js"
+        guion = f"""const c=require({json.dumps(str(js))}),d={json.dumps(datos)};
+            const m=c.balanceAnual(d,'0-180',2,1.2,300,'normal'),poco=c.balanceAnual(d,'0-180',2,1.2,20,'normal');
+            console.log(JSON.stringify({{m,a:c.ahorroAnual(m,.2,.05),tope:c.ahorroAnual(poco,.2,1),compraPoco:poco.reduce((s,x)=>s+(x.casa+x.compra)*.2,0),p:c.plazo(100,0,500),nunca:c.plazo(10,50,500)}}))"""
+        r = json.loads(subprocess.run(["node", "-e", guion], capture_output=True, text=True, check=True).stdout)
+        mes = r["m"][0]
+        self.assertAlmostEqual(mes["casa"] + mes["red"], 30 * 6 * float(pvlib.inverter.pvwatts(1, 2 / 1.2 / .96)), places=6)
+        self.assertAlmostEqual(mes["casa"] + mes["compra"], 300 * 12 / 365 * 30, places=6)
+        self.assertAlmostEqual(r["a"], 12 * (mes["casa"] * .2 + mes["red"] * .05), places=6)
+        self.assertAlmostEqual(r["tope"], r["compraPoco"], places=6)  # la factura de energía no baja de cero
+        self.assertTrue(5 < r["p"]["anos"] < 5.1)
+        self.assertIsNone(r["nunca"]["anos"])
 
 
 if __name__ == "__main__":

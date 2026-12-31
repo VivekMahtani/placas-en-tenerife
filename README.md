@@ -8,6 +8,8 @@ Web que estima, hora a hora, cuánta energía darán tus placas solares hoy y ma
 2. `solar.py` estima la radiación con [pvlib](https://pvlib-python.readthedocs.io/) y calcula los vatios de continua por kWp para cada inclinación y orientación.
 3. `estatico/fotovoltaica.js` los multiplica por la potencia del usuario y aplica el inversor según el ratio DC/AC, con el mismo modelo que `pvlib.inverter.pvwatts`.
 
+La página «¿Me compensa?» (`plantillas/compensa.html` y `estatico/compensa.js`) cruza la producción de un año típico, guardada en `datos/anual/`, con el consumo del usuario. `anual.py` crea esos archivos con datos de PVGIS. Los actuales los hizo `anual_provisional.py`, porque PVGIS no respondía. Mientras no estén los 31 municipios, los datos son provisionales y la página lleva `noindex`.
+
 ## Usarla en tu ordenador
 
     pip install -r requirements.txt
