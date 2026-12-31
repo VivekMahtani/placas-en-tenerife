@@ -61,6 +61,9 @@ def main():
         web=CONFIG["nombre"], url=URL, en_google=CONFIG["en_google"], municipios=sorted(MUNICIPIOS, key=lambda m: m["nombre"]),
         inicial=INICIAL, inicial_datos=produccion[INICIAL], inclinaciones=solar.INCLINACIONES, perdidas=round(solar.PERDIDAS * 100),
         elaborado=datetime.fromisoformat(datos["elaborado"]), iso=datos["generado"]), encoding="utf-8")
+    # Archivo con el que Search Console comprueba que la web es nuestra. No hay que quitarlo.
+    verificacion = CONFIG["verificacion_google"]
+    (SITIO / verificacion).write_text(f"google-site-verification: {verificacion}", encoding="utf-8")
     if CONFIG["en_google"]:
         (SITIO / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                            f"<url><loc>{URL}/</loc></url></urlset>\n", encoding="utf-8")

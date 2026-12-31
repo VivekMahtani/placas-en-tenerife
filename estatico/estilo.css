@@ -41,3 +41,4 @@ select option{color:#111;background:#fff}select:disabled{opacity:.55}select:focu
 .barras button:hover i,.barras button:focus i{background:#fff}
 details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;text-decoration:underline}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 4px;border-top:1px solid #ffffff2e}th:last-child,td:last-child{text-align:right}
+.aviso{display:inline-block;margin-top:12px;padding:5px 14px;border:1px solid #ffffff66;border-radius:99px;font-size:15px}
