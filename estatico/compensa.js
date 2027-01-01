@@ -72,6 +72,8 @@ if (typeof document !== 'undefined') {
     $('cubierto').innerHTML = `${num(casa / (v('consumo') * 12) * 100)}<small> %</small>`;
     $('balance').innerHTML = `${r.balance > 0 ? '+' : ''}${num(r.balance)}<small> €</small>`;
 
+    anunciar(`${$('veredicto').textContent}. ${r.anos === null ? $('resumen').textContent : 'Recuperarías el dinero en ' + $('anos').textContent}. Ahorro el primer año: ${num(r.ahorro)} €.`);
+
     // Tamaño con el que antes se recupera el dinero, con el coste estimado.
     const s = $('sugerencia');
     s.replaceChildren();
@@ -84,7 +86,7 @@ if (typeof document !== 'undefined') {
       if (mejor && Math.abs(mejor.x - kwp) >= 0.5 && (r.anos === null || r.anos - mejor.a > 0.2)) {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'enlace'; b.textContent = `Probar con ${num(mejor.x, 1)} kWp`;
-        b.onclick = () => { form.kwp.value = mejor.x; actualizar(); };
+        b.onclick = () => { form.kwp.value = mejor.x; actualizar(); form.kwp.focus(); };
         s.append(`Con tu consumo, el dinero se recupera antes con unos ${num(mejor.x, 1)} kWp. `, b);
       }
     }
@@ -93,25 +95,26 @@ if (typeof document !== 'undefined') {
     const detalle = k => { const m = r.meses[k]; $('detalle').textContent = `${MESES[k]}: usas ${num(m.casa)} kWh, viertes ${num(m.red)} y compras ${num(m.compra)}`; };
     $('barras').replaceChildren(...r.meses.map((m, k) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('aria-label', `${MESES[k]}: ${num(m.casa)} kWh en casa, ${num(m.red)} a la red`);
-      b.innerHTML = `<i class="red" style="height:${m.red / maximo * 180}px"></i><i class="uso" style="height:${m.casa / maximo * 180}px"></i><span>${MESES[k][0]}</span>`;
+      b.type = 'button'; b.setAttribute('aria-label', `${MESES[k]}: ${num(m.casa)} kWh en casa, ${num(m.red)} a la red y ${num(m.compra)} comprados`);
+      b.innerHTML = `<i class="red" style="height:${m.red / maximo * 180}px"></i><i class="uso" style="height:${m.casa / maximo * 180}px"></i><span aria-hidden="true">${MESES[k][0]}</span>`;
       b.onpointerenter = b.onfocus = b.onclick = () => detalle(k);
       return b;
     }));
     detalle(new Date().getMonth());
     $('tabla').replaceChildren(...r.meses.map((m, k) => {
       const f = document.createElement('tr');
-      for (const t of [MESES[k], num(m.casa), num(m.red), num(m.compra)]) f.appendChild(document.createElement('td')).textContent = t;
+      const c = f.appendChild(document.createElement('th')); c.scope = 'row'; c.textContent = MESES[k];
+      for (const t of [num(m.casa), num(m.red), num(m.compra)]) f.appendChild(document.createElement('td')).textContent = t;
       return f;
     }));
   }
 
   async function actualizar() {
     const id = form.m.value;
-    if (!form.checkValidity()) {
+    if (!revisar(form)) {
       $('veredicto').textContent = 'Revisa los datos';
       $('anos').textContent = '–';
-      $('resumen').textContent = 'Falta un dato, o alguno se ha pasado de la raya.';
+      $('resumen').textContent = 'Falta un dato, o alguno se ha pasado de la raya. Mira debajo del formulario.';
       return;
     }
     try { localStorage.setItem(CLAVE, JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, form[k].value])))); } catch {}
@@ -121,7 +124,7 @@ if (typeof document !== 'undefined') {
         if (!r.ok) throw new Error(r.status);
         datos[id] = await r.json();
       } catch {
-        if (form.m.value === id) $('resumen').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.';
+        if (form.m.value === id) { $('resumen').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.'; anunciar($('resumen').textContent); }
         return;
       }
     }

@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id), form = $('campos'), CLAVE = 'placas';
   const num = (v, d = 1) => v.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
   const kwh = v => num(v, v < 100 ? 1 : 0) + '<small> kWh</small>';
+  const corta = v => num(v, v < 10 ? 2 : v < 100 ? 1 : 0);
   const datos = {[ID_INICIAL]: INICIAL};
   const CIELO = {despejado: 'Despejado', poco: 'Poco nuboso', altas: 'Nubes altas', intervalos: 'Intervalos nubosos', nuboso: 'Nuboso', muy: 'Muy nuboso', cubierto: 'Cubierto', lluvia: 'Lluvia', nieve: 'Nieve', tormenta: 'Tormenta', niebla: 'Niebla', bruma: 'Bruma', calima: 'Calima'};
   let elegido = null;
@@ -14,8 +15,8 @@
 
   function pintar(municipio) {
     const kwp = +form.kwp.value, ratio = +form.ratio.value;
-    if (!form.kwp.validity.valid || !form.ratio.validity.valid) {
-      $('inversor').textContent = 'Revisa la potencia (de 0,1 a 10.000 kWp) y el ratio (de 0,5 a 3).';
+    if (!revisar(form)) {
+      $('total').textContent = '–'; $('cuando').textContent = 'Revisa los datos'; $('frente').textContent = ''; $('inversor').textContent = '';
       return;
     }
     const inversor = kwp / ratio, montaje = form.i.value === '0' ? '0-180' : form.i.value + '-' + form.o.value;
@@ -27,7 +28,7 @@
       const n = d.fecha === canarias(0) ? d.horas.filter(h => h < horaCanaria()).length : 0;
       return {fecha: d.fecha, horas: d.horas.slice(n), cielo: d.cielo.slice(n), w: d.w[montaje].slice(n), d: d.d[montaje].slice(n)};
     }).filter(d => d.horas.length);
-    if (!dias.length) { $('cuando').textContent = 'Ahora mismo no hay predicción para este municipio. Vuelve en un rato.'; return; }
+    if (!dias.length) { $('cuando').textContent = 'Ahora mismo no hay predicción para este municipio. Vuelve en un rato.'; anunciar($('cuando').textContent); return; }
     const dia = dias.find(d => d.fecha === elegido) || dias[dias.length - 1];
     $('dias').replaceChildren(...dias.map(d => {
       const b = document.createElement('button');
@@ -44,6 +45,7 @@
     $('total').innerHTML = `${num(total, total < 100 ? 1 : 0)}<small> kWh</small>`;
     $('cuando').textContent = `${nombreDia(dia.fecha)} en ${nombre}`;
     $('frente').textContent = parcial ? `Desde las ${dia.horas[0]} h hasta que el sol se vaya a dormir` : 'Energía para todo el día, lista para usar en casa';
+    anunciar(`${$('cuando').textContent}: ${$('total').textContent}`);
     $('despejado').innerHTML = kwh(claro);
     $('recorte').innerHTML = kwh(recorte);
 
@@ -58,15 +60,16 @@
     const detalle = k => { $('detalle').textContent = `De ${dia.horas[k]} a ${dia.horas[k] + 1} h: ${num(ac[k], 2)} kWh, ${CIELO[dia.cielo[k]].toLowerCase()}`; };
     $('barras').replaceChildren(...ac.map((v, k) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('aria-label', `De ${dia.horas[k]} a ${dia.horas[k] + 1} horas, ${num(v, 2)} kWh`);
-      b.innerHTML = `<b>${k === punta ? num(v) : ''}</b><i style="height:${maximo ? v / maximo * 175 : 0}px"></i><span>${dia.horas[k]}</span>`;
+      b.type = 'button'; b.setAttribute('aria-label', `De ${dia.horas[k]} a ${dia.horas[k] + 1} horas: ${corta(v)} kWh, ${CIELO[dia.cielo[k]].toLowerCase()}`);
+      b.innerHTML = `<b aria-hidden="true">${k === punta ? corta(v) : ''}</b><i style="height:${maximo ? v / maximo * 175 : 0}px"></i><span aria-hidden="true">${dia.horas[k]}</span>`;
       b.onpointerenter = b.onfocus = b.onclick = () => detalle(k);
       return b;
     }));
     detalle(punta);
     $('tabla').replaceChildren(...ac.map((v, k) => {
       const f = document.createElement('tr');
-      for (const t of [`${dia.horas[k]}–${dia.horas[k] + 1} h`, CIELO[dia.cielo[k]], num(v, 2) + ' kWh']) f.appendChild(document.createElement('td')).textContent = t;
+      const c = f.appendChild(document.createElement('th')); c.scope = 'row'; c.textContent = `De ${dia.horas[k]} a ${dia.horas[k] + 1} h`;
+      for (const t of [CIELO[dia.cielo[k]], num(v, 2) + ' kWh']) f.appendChild(document.createElement('td')).textContent = t;
       return f;
     }));
   }
@@ -80,7 +83,7 @@
         if (!r.ok) throw new Error(r.status);
         datos[id] = await r.json();
       } catch {
-        if (form.m.value === id) $('cuando').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.';
+        if (form.m.value === id) { $('cuando').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.'; anunciar($('cuando').textContent); }
         return;
       }
     }

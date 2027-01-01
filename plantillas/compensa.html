@@ -6,7 +6,7 @@
  <h1>¿Me compensa poner placas?</h1>
  <p class="grados" id="anos">–</p>
  <p class="estado" id="veredicto">&nbsp;</p>
- <p class="peq" id="resumen" aria-live="polite">&nbsp;</p>
+ <p class="peq" id="resumen">&nbsp;</p>
 </section>
 <form class="carta campos" id="campos">
  <h2>Tu casa</h2>
@@ -29,7 +29,9 @@
  <label>Mantenimiento (€ al año)<input name="mantenimiento" type="number" inputmode="decimal" min="0" max="100000" step="any" value="50" required></label>
  <label>Ratio DC/AC<input name="ratio" type="number" inputmode="decimal" min="0.5" max="3" step="any" value="1.2" required></label>
  </div></details>
+ <div class="errores" id="errores" role="alert"></div>
 </form>
+<p class="oculto" id="anuncio" role="status"></p>
 <div class="rejilla">
 <section class="carta mod"><h2>Ahorro el primer año</h2><p class="cifra" id="ahorro">–</p><p class="nota" id="ahorro-nota"></p></section>
 <section class="carta mod"><h2>Coste estimado</h2><p class="cifra" id="coste">–</p><p class="nota" id="coste-nota"></p></section>
@@ -40,8 +42,8 @@
  <h2 id="titulo-grafica">Producción de un año típico</h2>
  <p class="claves"><span><i class="uso"></i>Usas en casa</span><span><i class="red"></i>Viertes a la red</span></p>
  <div class="barras" id="barras" role="group" aria-labelledby="titulo-grafica"></div>
- <p class="nota" id="detalle" aria-live="polite"></p>
- <details><summary>Ver la tabla</summary><table><thead><tr><th scope="col">Mes</th><th scope="col">En casa</th><th scope="col">A la red</th><th scope="col">Compras</th></tr></thead><tbody id="tabla"></tbody></table></details>
+ <p class="nota" id="detalle"></p>
+ <details><summary>Ver la tabla</summary><table aria-labelledby="titulo-grafica"><thead><tr><th scope="col">Mes</th><th scope="col">En casa</th><th scope="col">A la red</th><th scope="col">Compras</th></tr></thead><tbody id="tabla"></tbody></table></details>
 </section>
 <section class="carta texto">
  <h2>Antes de decidir</h2>

@@ -18,11 +18,12 @@
 <link rel="stylesheet" href="{{ raiz }}estatico/estilo.css">
 </head>
 <body class="f-sol">
-<header><nav class="barra">
+<a class="salto" href="#contenido">Saltar al contenido</a>
+<header><nav class="barra" aria-label="Principal">
  <a class="marca" href="{{ raiz }}">{{ web }}</a>
- <span class="menu"><a href="{{ raiz }}">Hoy y mañana</a><a href="{{ raiz }}me-compensa/">¿Me compensa?</a><a href="{{ raiz }}guias/">Guías</a></span>
+ <span class="menu"><a href="{{ raiz }}"{% if not ruta %} aria-current="page"{% endif %}>Hoy y mañana</a><a href="{{ raiz }}me-compensa/"{% if ruta == "me-compensa/" %} aria-current="page"{% endif %}>¿Me compensa?</a><a href="{{ raiz }}guias/"{% if ruta == "guias/" %} aria-current="page"{% endif %}>Guías</a></span>
 </nav></header>
-<main>
+<main id="contenido" tabindex="-1">
 {% block cuerpo %}{% endblock %}
 </main>
 <footer>
@@ -35,6 +36,7 @@
 {% endif %}</footer>
 {% if not ruta %}<script>{const a=document.getElementById('act');if(Date.now()-new Date(a.dataset.iso)>216e5){const p=document.createElement('p');p.className='vieja';p.textContent='Ojo: esta predicción tiene más de 6 horas y el cielo puede haber cambiado de idea.';document.querySelector('main').prepend(p)}}</script>{% endif %}
 <script src="{{ raiz }}estatico/inversor.js"></script>
+<script src="{{ raiz }}estatico/comun.js"></script>
 {% block guion %}{% endblock %}
 {% if contador %}
 <script data-goatcounter="https://{{ contador }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

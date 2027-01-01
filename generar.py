@@ -3,7 +3,9 @@
   python generar.py              descarga la predicción de AEMET y genera la web
   python generar.py --guardados  usa la última predicción guardada, sin internet
 """
+import itertools
 import json
+import re
 import shutil
 import sys
 from datetime import date, datetime, timedelta
@@ -46,7 +48,9 @@ def leer_guias(hoy, carpeta=RAIZ / "guias"):
         cabecera, texto = f.read_text(encoding="utf-8").removeprefix("---\n").split("\n---\n", 1)
         g = {"actualizada": None, **yaml.safe_load(cabecera), "id": f.stem}
         html = markdown.markdown(texto, extensions=["tables", "fenced_code", "sane_lists"])
-        g["html"] = html.replace("<table>", '<div class="tabla"><table>').replace("</table>", "</table></div>")
+        n = itertools.count(1)
+        html = re.sub("<table>", lambda _: f'<div class="tabla" tabindex="0" role="region" aria-label="Tabla {next(n)}"><table>', html)
+        g["html"] = html.replace("<pre>", '<pre tabindex="0" role="region" aria-label="Código">').replace("</table>", "</table></div>")
         if g["fecha"] <= hoy:
             guias.append(g)
     return sorted(guias, key=lambda g: (g["fecha"], g["id"]), reverse=True)

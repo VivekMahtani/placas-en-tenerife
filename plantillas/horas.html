@@ -16,13 +16,15 @@
  <label>Ratio DC/AC<input name="ratio" type="number" inputmode="decimal" min="0.5" max="3" step="any" value="1.2" required></label>
  <label>Inclinación<select name="i">{% for x in inclinaciones %}<option value="{{ x }}"{% if x == 20 %} selected{% endif %}>{{ "Plana (0°)" if x == 0 else "Vertical (90°)" if x == 90 else x ~ "°" }}</option>{% endfor %}</select></label>
  <label>Orientación<select name="o">{% for x, n in ((180, "Sur"), (135, "Sureste"), (225, "Suroeste"), (90, "Este"), (270, "Oeste"), (45, "Noreste"), (315, "Noroeste"), (0, "Norte")) %}<option value="{{ x }}">{{ n }}</option>{% endfor %}</select></label>
- <p class="nota" id="inversor" aria-live="polite"></p>
+ <p class="nota" id="inversor"></p>
+ <div class="errores" id="errores" role="alert"></div>
 </form>
+<p class="oculto" id="anuncio" role="status"></p>
 <section class="carta">
  <div class="titular"><h2 id="titulo-grafica">Energía por horas</h2><div class="dias" role="group" aria-label="Día" id="dias"></div></div>
  <div class="barras" id="barras" role="group" aria-labelledby="titulo-grafica"></div>
- <p class="nota" id="detalle" aria-live="polite"></p>
- <details><summary>Ver la tabla</summary><table><thead><tr><th scope="col">Hora</th><th scope="col">Cielo</th><th scope="col">Energía</th></tr></thead><tbody id="tabla"></tbody></table></details>
+ <p class="nota" id="detalle"></p>
+ <details><summary>Ver la tabla</summary><table aria-labelledby="titulo-grafica"><thead><tr><th scope="col">Hora</th><th scope="col">Cielo</th><th scope="col">Energía</th></tr></thead><tbody id="tabla"></tbody></table></details>
 </section>
 <div class="rejilla">
 <section class="carta mod"><h2>Mejores horas</h2><p class="cifra media" id="mejores">–</p><p class="nota">El rato bueno para lavadora, termo o coche</p></section>
