@@ -27,7 +27,7 @@
       const n = d.fecha === canarias(0) ? d.horas.filter(h => h < horaCanaria()).length : 0;
       return {fecha: d.fecha, horas: d.horas.slice(n), cielo: d.cielo.slice(n), w: d.w[montaje].slice(n), d: d.d[montaje].slice(n)};
     }).filter(d => d.horas.length);
-    if (!dias.length) { $('cuando').textContent = 'Ahora mismo no hay predicción para este municipio.'; return; }
+    if (!dias.length) { $('cuando').textContent = 'Ahora mismo no hay predicción para este municipio. Vuelve en un rato.'; return; }
     const dia = dias.find(d => d.fecha === elegido) || dias[dias.length - 1];
     $('dias').replaceChildren(...dias.map(d => {
       const b = document.createElement('button');
@@ -43,7 +43,7 @@
     const nombre = form.m.selectedOptions[0].text, parcial = dia.fecha === canarias(0) && dia.horas[0] > 8;
     $('total').innerHTML = `${num(total, total < 100 ? 1 : 0)}<small> kWh</small>`;
     $('cuando').textContent = `${nombreDia(dia.fecha)} en ${nombre}`;
-    $('frente').textContent = parcial ? `Desde las ${dia.horas[0]} h hasta que se ponga el sol` : 'Energía en alterna prevista en todo el día';
+    $('frente').textContent = parcial ? `Desde las ${dia.horas[0]} h hasta que el sol se vaya a dormir` : 'Energía para todo el día, lista para usar en casa';
     $('despejado').innerHTML = kwh(claro);
     $('recorte').innerHTML = kwh(recorte);
 
@@ -80,7 +80,7 @@
         if (!r.ok) throw new Error(r.status);
         datos[id] = await r.json();
       } catch {
-        if (form.m.value === id) $('cuando').textContent = 'No se ha podido cargar este municipio. Prueba otra vez.';
+        if (form.m.value === id) $('cuando').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.';
         return;
       }
     }

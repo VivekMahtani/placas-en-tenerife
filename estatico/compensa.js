@@ -62,8 +62,8 @@ if (typeof document !== 'undefined') {
     const kwp = v('kwp'), propio = form.coste.value !== '', coste = propio ? v('coste') : costeEstimado(kwp), r = calcular(kwp, coste);
 
     $('anos').innerHTML = r.anos === null ? `+${VIDA}<small> años</small>` : `${num(r.anos, r.anos < 10 ? 1 : 0)}<small> años</small>`;
-    $('veredicto').textContent = r.anos === null ? 'No recuperarías el dinero' : r.anos <= 8 ? 'Sí, parece que te compensa' : r.anos <= 13 ? 'Puede compensarte' : 'Difícil que te compense';
-    $('resumen').textContent = r.anos === null ? `Ni en ${VIDA} años, con estos precios` : 'Lo que tardarías en recuperar el dinero';
+    $('veredicto').textContent = r.anos === null ? 'Con estos números, no compensa' : r.anos <= 8 ? 'Sí, parece que te compensa' : r.anos <= 13 ? 'Puede compensarte, pero sin prisas' : 'Así, difícil que te compense';
+    $('resumen').textContent = r.anos === null ? `No recuperarías el dinero ni en ${VIDA} años` : 'Es lo que tardarías en recuperar el dinero';
     $('ahorro').innerHTML = `${num(r.ahorro)}<small> €</small>`;
     const produccion = suma(r.meses.map(m => m.casa + m.red)), casa = suma(r.meses.map(m => m.casa));
     $('ahorro-nota').textContent = `Producirías unos ${num(produccion)} kWh y usarías en casa el ${num(casa / produccion * 100)} %`;
@@ -111,7 +111,7 @@ if (typeof document !== 'undefined') {
     if (!form.checkValidity()) {
       $('veredicto').textContent = 'Revisa los datos';
       $('anos').textContent = '–';
-      $('resumen').textContent = 'Falta un dato o alguno está fuera de rango.';
+      $('resumen').textContent = 'Falta un dato, o alguno se ha pasado de la raya.';
       return;
     }
     try { localStorage.setItem(CLAVE, JSON.stringify(Object.fromEntries(CAMPOS.map(k => [k, form[k].value])))); } catch {}
@@ -121,7 +121,7 @@ if (typeof document !== 'undefined') {
         if (!r.ok) throw new Error(r.status);
         datos[id] = await r.json();
       } catch {
-        if (form.m.value === id) $('resumen').textContent = 'No se ha podido cargar este municipio. Prueba otra vez.';
+        if (form.m.value === id) $('resumen').textContent = 'Este municipio no ha querido cargar. Prueba otra vez.';
         return;
       }
     }

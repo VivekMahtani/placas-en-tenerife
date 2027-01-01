@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}¿Me compensa poner placas solares en Tenerife? Calculadora{% endblock %}
-{% block desc %}Calcula cuánto ahorrarías con placas solares en tu municipio de Tenerife y en cuántos años recuperarías el dinero, según tu consumo y tu tejado.{% endblock %}
+{% block desc %}Haz números antes de firmar nada: cuánto ahorrarías con placas solares en Tenerife y en cuántos años recuperarías el dinero, según tu consumo y tu tejado.{% endblock %}
 {% block cuerpo %}
 <section class="cabeza fv">
  <h1>¿Me compensa poner placas?</h1>
@@ -17,9 +17,9 @@
  <label>Potencia placas (kWp)<input name="kwp" type="number" inputmode="decimal" min="0.5" max="100" step="any" value="3" required></label>
  <label>Inclinación<select name="i">{% for x in (0, 10, 20, 30, 45) %}<option value="{{ x }}"{% if x == 20 %} selected{% endif %}>{{ "Plana (0°)" if x == 0 else x ~ "°" }}</option>{% endfor %}</select></label>
  <label>Orientación<select name="o">{% for x, n in ((180, "Sur"), (135, "Sureste"), (225, "Suroeste"), (90, "Este"), (270, "Oeste"), (45, "Noreste"), (315, "Noroeste"), (0, "Norte")) %}<option value="{{ x }}">{{ n }}</option>{% endfor %}</select></label>
-{% if provisional %} <p class="nota">De momento hay {{ anuales|length }} municipios. Elige el más parecido al tuyo; pronto estarán los 31.</p>
+{% if provisional %} <p class="nota">De momento tenemos {{ anuales|length }} municipios. Si falta el tuyo, elige el que más se le parezca mientras llegan los demás.</p>
 {% endif %}
- <p class="nota">Tu consumo aparece en la factura de la luz. Suma los 12 meses y divide entre 12.</p>
+ <p class="nota">Tu consumo está en la factura de la luz, esa que nadie abre con ilusión. Suma los 12 meses y divide entre 12.</p>
  <p class="nota" id="sugerencia"></p>
  <details><summary>Cambiar precios y ayudas</summary><div class="campos">
  <label>Coste de la instalación (€)<input name="coste" type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="Estimado"></label>
@@ -33,8 +33,8 @@
 <div class="rejilla">
 <section class="carta mod"><h2>Ahorro el primer año</h2><p class="cifra" id="ahorro">–</p><p class="nota" id="ahorro-nota"></p></section>
 <section class="carta mod"><h2>Coste estimado</h2><p class="cifra" id="coste">–</p><p class="nota" id="coste-nota"></p></section>
-<section class="carta mod"><h2>Consumo que cubres</h2><p class="cifra" id="cubierto">–</p><p class="nota">El resto lo seguirías comprando a la red</p></section>
-<section class="carta mod"><h2>Balance a 25 años</h2><p class="cifra" id="balance">–</p><p class="nota">Ahorro menos coste, con los precios de hoy</p></section>
+<section class="carta mod"><h2>Consumo que cubres</h2><p class="cifra" id="cubierto">–</p><p class="nota">El resto se lo seguirías comprando a la red</p></section>
+<section class="carta mod"><h2>Balance a 25 años</h2><p class="cifra" id="balance">–</p><p class="nota">Lo que ahorras menos lo que cuesta, a precios de hoy</p></section>
 </div>
 <section class="carta">
  <h2 id="titulo-grafica">Producción de un año típico</h2>
@@ -45,22 +45,22 @@
 </section>
 <section class="carta texto">
  <h2>Antes de decidir</h2>
- <p>Pide al menos tres presupuestos por escrito y compara el precio por kWp. Pregunta si incluyen el IGIC, la legalización y el registro para cobrar los excedentes.</p>
- <p>Cuanta más energía uses mientras hay sol, antes recuperas el dinero. Ponerte más placas de las que necesitas alarga el plazo, porque lo que viertes se paga mucho menos que lo que compras.</p>
- <p>Consulta las ayudas vigentes en tu ayuntamiento, en el Gobierno de Canarias y en la Agencia Tributaria. Cambian cada año, por eso aquí empiezan en cero.</p>
+ <p>Una instalación de placas no se compra como unas cholas. Pide al menos tres presupuestos por escrito y compara el precio por kWp. Pregunta también si incluyen el IGIC, la legalización y el registro para cobrar los excedentes.</p>
+ <p>Cuanta más energía uses mientras hay sol, antes recuperas el dinero. Llenar la azotea por si acaso suele alargar el plazo: lo que viertes a la red te lo pagan bastante peor que lo que compras. Para mover consumos al mediodía tienes nuestras <a href="../guias/">guías</a>.</p>
+ <p>Con las ayudas, mejor no contar con ellas hasta verlas por escrito. Cambian cada año, y por eso aquí empiezan en cero. Consulta las vigentes en tu ayuntamiento, en el Gobierno de Canarias y en la Agencia Tributaria.</p>
 </section>
 <section class="carta texto" id="calculo">
  <h2>Cómo lo calculamos</h2>
  {% if provisional %}
- <p>Datos provisionales: la producción anual sale de resultados de PVGIS, de la Comisión Europea, <a href="https://enaro.es/placas-solares/tenerife">publicados por Enaro</a> para seis lugares de la isla. El reparto por meses es el de Santa Cruz, y el reparto por días y horas lo estimamos con <a href="https://pvlib-python.readthedocs.io/">pvlib</a>. Los cambiaremos por los de cada municipio cuando PVGIS vuelva a funcionar.</p>
+ <p>Primero, lo importante: estos datos son provisionales. La producción anual sale de resultados de PVGIS, de la Comisión Europea, <a href="https://enaro.es/placas-solares/tenerife">publicados por Enaro</a> para seis lugares de la isla. El reparto por meses es el de Santa Cruz, y el reparto por días y horas lo estimamos con <a href="https://pvlib-python.readthedocs.io/">pvlib</a>. Los cambiaremos por los de cada municipio cuando PVGIS vuelva a funcionar.</p>
  {% else %}
  <p>La radiación es la de un año típico según <a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en">PVGIS</a>, de la Comisión Europea, que tiene en cuenta las montañas. La producción se calcula con <a href="https://pvlib-python.readthedocs.io/">pvlib</a>, con un {{ perdidas }}&nbsp;% de pérdidas.</p>
  {% endif %}
- <p>Comparamos hora a hora lo que producen las placas con un reparto aproximado de tu consumo. Lo que coincide te ahorra comprar luz. Lo que sobra se descuenta de la factura del mes, sin que la parte de energía baje de cero.</p>
- <p>El coste es una estimación nuestra a partir de precios publicados en 2026 para España y para Tenerife: 2.000 € fijos más 1.100 € por kWp. Tu presupuesto puede ser muy distinto; escríbelo en «Cambiar precios y ayudas». La luz a 0,17 € por kWh se acerca a la media de la tarifa regulada en 2026 con impuestos.</p>
- <p>Suponemos que los precios no cambian y que las placas pierden un 0,5&nbsp;% de producción al año. No incluye baterías, sombras de tu tejado ni el cambio del inversor, que suele hacer falta una vez en 25 años.</p>
- <p>Es una orientación, no un presupuesto ni un consejo financiero.</p>
+ <p>Comparamos, hora a hora, lo que dan las placas con un reparto aproximado de lo que gastas. Lo que coincide es luz que no compras. Lo que sobra se descuenta de la factura del mes, pero la parte de energía nunca baja de cero.</p>
+ <p>El coste es una estimación nuestra a partir de precios publicados en 2026 para España y para Tenerife: 2.000 € fijos más 1.100 € por kWp. Tu presupuesto puede ser muy distinto. Cuando lo tengas, escríbelo en «Cambiar precios y ayudas». La luz a 0,17 € por kWh se acerca a la media de la tarifa regulada en 2026 con impuestos.</p>
+ <p>Suponemos que los precios no cambian, que ya es suponer, y que las placas pierden un 0,5&nbsp;% de producción al año. No incluye baterías, sombras de tu tejado ni el cambio del inversor, que suele hacer falta una vez en 25 años.</p>
+ <p>Tómatelo como una orientación. No es un presupuesto ni un consejo financiero.</p>
 </section>
-<noscript><p class="vieja">Esta calculadora necesita JavaScript.</p></noscript>
+<noscript><p class="vieja">Esta calculadora necesita JavaScript. Actívalo en tu navegador y seguimos.</p></noscript>
 {% endblock %}
 {% block guion %}<script src="{{ raiz }}estatico/compensa.js"></script>{% endblock %}
