@@ -10,6 +10,10 @@ Web que estima, hora a hora, cuánta energía darán tus placas solares hoy y ma
 
 La página «¿Me compensa?» (`plantillas/compensa.html` y `estatico/compensa.js`) cruza la producción de un año típico, guardada en `datos/anual/`, con el consumo del usuario. `anual.py` crea esos archivos con datos de PVGIS. Los actuales los hizo `anual_provisional.py`, porque PVGIS no respondía. Mientras no estén los 31 municipios, los datos son provisionales y la página lleva `noindex`.
 
+## Guías
+
+Cada archivo de `guias/` es una guía, escrita en Markdown. La cabecera lleva `titulo` (70 caracteres como máximo), `desc` (160), `fecha` y, si se revisa, `actualizada`. El nombre del archivo es su dirección. Con una fecha futura no se publica hasta ese día. La automatización de la guía del termo lee `datos/<municipio>.json` de la web: no cambies ese formato sin actualizarla.
+
 ## Usarla en tu ordenador
 
     pip install -r requirements.txt

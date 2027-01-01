@@ -6,9 +6,11 @@
 import json
 import shutil
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import markdown
+import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 import aemet
@@ -21,6 +23,7 @@ CACHE = RAIZ / "datos" / "prevision.json"
 ARCHIVO = RAIZ / "archivo"
 CONFIG = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
 URL = CONFIG["url"].rstrip("/")
+MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 INICIAL = "santa-cruz-de-tenerife"
 
 
@@ -34,6 +37,23 @@ def archivar(datos, ahora, carpeta=ARCHIVO):
     carpeta.mkdir(exist_ok=True)
     destino.write_text(json.dumps({"elaborado": datos["elaborado"], "municipios": {
         id: [h for h in m["horas"] if h["t"].startswith(manana)] for id, m in datos["municipios"].items()}}, separators=(",", ":")), encoding="utf-8")
+
+
+def leer_guias(hoy, carpeta=RAIZ / "guias"):
+    """Guías de guias/*.md, de la más nueva a la más antigua. Las que tienen fecha futura aún no se publican."""
+    guias = []
+    for f in carpeta.glob("*.md"):
+        cabecera, texto = f.read_text(encoding="utf-8").removeprefix("---\n").split("\n---\n", 1)
+        g = {"actualizada": None, **yaml.safe_load(cabecera), "id": f.stem}
+        html = markdown.markdown(texto, extensions=["tables", "fenced_code", "sane_lists"])
+        g["html"] = html.replace("<table>", '<div class="tabla"><table>').replace("</table>", "</table></div>")
+        if g["fecha"] <= hoy:
+            guias.append(g)
+    return sorted(guias, key=lambda g: (g["fecha"], g["id"]), reverse=True)
+
+
+def fecha_larga(d):
+    return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
 def main():
@@ -70,11 +90,18 @@ def main():
     for ruta, plantilla in paginas.items():
         (SITIO / ruta).mkdir(exist_ok=True)
         (SITIO / ruta / "index.html").write_text(env.get_template(plantilla).render(**comunes, anuales=anuales, provisional=provisional, en_google=en_google[ruta], ruta=ruta, raiz="../" if ruta else "./"), encoding="utf-8")
+    # Guías: la lista en /guias/ y una página por guía.
+    env.filters["fecha_larga"] = fecha_larga
+    guias = leer_guias(date.today())
+    for ruta, plantilla, guia in [("guias/", "guias.html", None)] + [(f"guias/{g['id']}/", "guia.html", g) for g in guias]:
+        en_google[ruta] = CONFIG["en_google"]
+        (SITIO / ruta).mkdir(parents=True, exist_ok=True)
+        (SITIO / ruta / "index.html").write_text(env.get_template(plantilla).render(**comunes, provisional=provisional, guia=guia, guias=guias, en_google=en_google[ruta], ruta=ruta, raiz="../" * ruta.count("/")), encoding="utf-8")
     # Archivo con el que Search Console comprueba que la web es nuestra. No hay que quitarlo.
     verificacion = CONFIG["verificacion_google"]
     (SITIO / verificacion).write_text(f"google-site-verification: {verificacion}", encoding="utf-8")
     if CONFIG["en_google"]:
-        urls = "".join(f"<url><loc>{URL}/{ruta}</loc></url>" for ruta in paginas if en_google[ruta])
+        urls = "".join(f"<url><loc>{URL}/{ruta}</loc></url>" for ruta in en_google if en_google[ruta])
         (SITIO / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                            f"{urls}</urlset>\n", encoding="utf-8")
     print(f"Web generada. Predicción de AEMET del {datetime.fromisoformat(datos['elaborado']):%d/%m/%Y %H:%M}, {sum(map(bool, produccion.values()))} municipios.")

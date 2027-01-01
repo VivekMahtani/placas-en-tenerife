@@ -1,10 +1,11 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -81,6 +82,17 @@ class Pruebas(unittest.TestCase):
         self.assertAlmostEqual(r["tope"], r["compraPoco"], places=6)  # la factura de energía no baja de cero
         self.assertTrue(5 < r["p"]["anos"] < 5.1)
         self.assertIsNone(r["nunca"]["anos"])
+
+    def test_guias(self):
+        guias = generar.leer_guias(date(2100, 1, 1))
+        rutas = {g["id"] for g in guias}
+        for g in guias:
+            self.assertLessEqual(len(g["titulo"]), 70)
+            self.assertLessEqual(len(g["desc"]), 160)
+            # Los enlaces entre guías llevan a guías que existen.
+            for destino in re.findall(r'href="\.\./([a-z0-9-]+)/"', g["html"]):
+                self.assertIn(destino, rutas)
+        self.assertEqual(generar.leer_guias(date(2020, 1, 1)), [])
 
 
 if __name__ == "__main__":

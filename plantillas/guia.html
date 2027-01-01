@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}{{ guia.titulo }}{% endblock %}
+{% block desc %}{{ guia.desc }}{% endblock %}
+{% block cuerpo %}
+<section class="cabeza"><h1>{{ guia.titulo }}</h1><p class="nota">{{ guia.fecha|fecha_larga }}{% if guia.actualizada %}. Actualizada el {{ guia.actualizada|fecha_larga }}{% endif %}</p></section>
+<article class="carta articulo">
+{{ guia.html|safe }}
+{% if provisional %}<p class="nota">Las cifras de producción de esta web son estimaciones provisionales. Las afinaremos cuando vuelva a funcionar PVGIS, el servicio europeo de radiación solar.</p>{% endif %}
+</article>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article", "headline": guia.titulo, "description": guia.desc, "inLanguage": "es", "datePublished": guia.fecha|string, "dateModified": (guia.actualizada or guia.fecha)|string, "mainEntityOfPage": url ~ "/" ~ ruta, "publisher": {"@type": "Organization", "name": web}}|tojson }}</script>
+{% endblock %}
