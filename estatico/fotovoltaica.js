@@ -61,7 +61,7 @@
     $('barras').replaceChildren(...ac.map((v, k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('aria-label', `De ${dia.horas[k]} a ${dia.horas[k] + 1} horas: ${corta(v)} kWh, ${CIELO[dia.cielo[k]].toLowerCase()}`);
-      b.innerHTML = `<b aria-hidden="true">${k === punta ? corta(v) : ''}</b><i style="height:${maximo ? v / maximo * 175 : 0}px"></i><span aria-hidden="true">${dia.horas[k]}</span>`;
+      b.innerHTML = `<b data-v="${k === punta ? corta(v) : ''}"></b><i style="height:${maximo ? v / maximo * 175 : 0}px"></i><span aria-hidden="true">${dia.horas[k]}</span>`;
       b.onpointerenter = b.onfocus = b.onclick = () => detalle(k);
       return b;
     }));
