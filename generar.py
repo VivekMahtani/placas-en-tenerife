@@ -59,7 +59,7 @@ def main():
     env = Environment(loader=FileSystemLoader(RAIZ / "plantillas"), autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     shutil.copytree(RAIZ / "datos" / "anual", SITIO / "datos" / "anual")
     comunes = dict(
-        web=CONFIG["nombre"], url=URL, municipios=sorted(MUNICIPIOS, key=lambda m: m["nombre"]),
+        web=CONFIG["nombre"], contador=CONFIG["contador"], url=URL, municipios=sorted(MUNICIPIOS, key=lambda m: m["nombre"]),
         inicial=INICIAL, inicial_datos=produccion[INICIAL], inclinaciones=solar.INCLINACIONES, perdidas=round(solar.PERDIDAS * 100),
         elaborado=datetime.fromisoformat(datos["elaborado"]), iso=datos["generado"])
     anuales = {f.stem for f in (RAIZ / "datos" / "anual").glob("*.json")}

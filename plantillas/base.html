@@ -31,9 +31,13 @@
  <p>Fuente del cielo, la temperatura y el viento: <a href="https://www.aemet.es/">AEMET</a>, que no participa en esta web ni la avala. Radiación y producción: cálculos propios.</p>
 {% endif %}
  <p>¿Buscas dónde hace sol? <a href="https://vivekmahtani.github.io/sol-en-tenerife/">Sol en Tenerife</a></p>
-</footer>
+{% if contador %} <p>Contamos las visitas sin cookies, con <a href="https://www.goatcounter.com/">GoatCounter</a>.</p>
+{% endif %}</footer>
 {% if not ruta %}<script>{const a=document.getElementById('act');if(Date.now()-new Date(a.dataset.iso)>216e5){const p=document.createElement('p');p.className='vieja';p.textContent='Esta predicción tiene más de 6 horas. Puede haber cambiado.';document.querySelector('main').prepend(p)}}</script>{% endif %}
 <script src="{{ raiz }}estatico/inversor.js"></script>
 {% block guion %}{% endblock %}
+{% if contador %}
+<script data-goatcounter="https://{{ contador }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{% endif %}
 </body>
 </html>
