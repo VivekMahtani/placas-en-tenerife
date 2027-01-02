@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block titulo %}Guías para aprovechar tus placas solares en Tenerife{% endblock %}
-{% block desc %}Consejos prácticos para gastar menos luz con placas solares en Tenerife: horarios, termo, coche eléctrico y Home Assistant.{% endblock %}
-{% block cuerpo %}
-<section class="cabeza"><h1>Guías</h1><p class="estado">Para sacarle partido al sol que tienes en la azotea</p></section>
-{% for g in guias %}
-<article class="carta texto"><h2 class="grande"><a href="{{ g.id }}/">{{ g.titulo }}</a></h2><p>{{ g.desc }}</p><p class="nota">{{ g.fecha|fecha_larga }}</p></article>
-{% endfor %}
-{% endblock %}

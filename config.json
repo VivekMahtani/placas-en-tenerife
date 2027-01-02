@@ -1,9 +1,0 @@
-{
-  "nombre": "Placas en Tenerife",
-  "url": "https://vivekmahtani.github.io/placas-en-tenerife",
-  "en_google": true,
-  "verificacion_google": "google4f237f10cf01093f.html",
-  "_nota": "Si en_google es false, la web pide a Google que no la muestre.",
-  "contador": "soltenerife",
-  "_nota_contador": "Código de GoatCounter, para contar visitas. Vacío: no se cuenta nada."
-}

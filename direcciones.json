@@ -1,0 +1,13 @@
+{
+ "nombre": "Placas en Canarias",
+ "antigua": "https://vivekmahtani.github.io/placas-en-tenerife",
+ "nueva": "https://vivekmahtani.github.io/placas-en-canarias",
+ "verificacion_google": "google4f237f10cf01093f.html",
+ "rutas": {
+  "": "tenerife/",
+  "me-compensa/": "me-compensa/",
+  "guias/": "guias/",
+  "guias/hora-lavadora-termo-coche/": "guias/hora-lavadora-termo-coche/",
+  "guias/termo-electrico-placas-solares/": "guias/termo-electrico-placas-solares/"
+ }
+}
